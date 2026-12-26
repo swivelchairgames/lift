@@ -315,6 +315,16 @@ function hit(k){if(!/github\.io$/.test(location.hostname))return;try{fetch('http
 const OVER={w:{chick:3,cat:6,dog:10,sloth:12,sheep:14,pig:18,panda:22,bear:28,rhino:36,hippo:40,elephant:50,penguins:18,mouse:1,balloon:-6}};
 function extra(i){const K=Object.keys(OVER.w),bad=[['mouse','cat'],['cat','dog'],['elephant','mouse']],c=Math.min(8,6+(i>>3));for(let z=0;z<400;z++){const a=[];while(a.length<c){const q=pick(K);if(a.filter(x=>x===q).length<2)a.push(q)}let best=0,ways=0;for(let m=1;m<1<<c;m++){let s=0;const h=new Set;for(let j=0;j<c;j++)if(m>>j&1){s+=OVER.w[a[j]];h.add(a[j])}if(s>100||s<98||bad.some(([x,y])=>h.has(x)&&h.has(y)))continue;ways++}if(ways>0&&ways<4){if(Math.random()<.25)a[a.length-1]='skunk';return{a,t:Math.max(14,24-i*.4)}}}return{a:['elephant','bear','pig','dog','chick'],t:20}}
 const def=i=>i<LV.length?LV[i]:extra(i-LV.length);
+/* who comes next: first floors of everybody, then the next departments, then the roof */
+const NEXT=(()=>{const m={},r=[];LV.forEach((d,i)=>{for(const a of d.a){const q=Array.isArray(a)?a[0]:a==='penguins'?'penguin':a;if(!m[q]){m[q]=1;if(i>1&&!r.some(x=>x[0]===i))r.push([i,q])}}});for(const f of[34,39,44,49])r.push([f,'']);return r})(),SIL={};
+const sil=q=>SIL[q]||(SIL[q]=(()=>{const c=face(q,150),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#2b5f5a';g.fillRect(0,0,150,150);return c})());
+/* on the way up, on the lower half of the doors: how far it still is to the next new face */
+function ahead(q){if(n+1<sv.lv||n>=49)return;const i=NEXT.findIndex(x=>x[0]>n);if(i<0)return;const[f,who]=NEXT[i],a=i?NEXT[i-1][0]:0,N=f-a,at=n-a+smooth(dy/HH()),x0=-142,x1=84,X_=j=>lerp(x0,x1,j/N),y=-66,hit_=at>N-.12;X.save();X.globalAlpha*=q;X.lineCap='round';X.lineWidth=17;X.strokeStyle='#23524e';X.beginPath();X.moveTo(x0,y);X.lineTo(x1+20,y);X.stroke();
+ for(let j=0;j<=N;j++){if(j===N)continue;X.fillStyle=j<=at+.02?'#f6b829':'#7fb9b2';X.beginPath();X.arc(X_(j),y,5.5,0,TAU);X.fill()}
+ X.fillStyle='#fffaf0';X.beginPath();X.arc(X_(Math.min(at,N-.25)),y,10.5,0,TAU);X.fill();X.fillStyle='#e8563c';X.beginPath();X.arc(X_(Math.min(at,N-.25)),y,7,0,TAU);X.fill();
+ const z=hit_?1+Math.sin(clamp((at-N+.12)/.12,0,1)*Math.PI)*.22:1;X.translate(124,y);X.scale(z,z);X.fillStyle='#23524e';X.beginPath();X.arc(0,0,42,0,TAU);X.fill();X.fillStyle=hit_?'#fff3d0':'#cfe3dc';X.beginPath();X.arc(0,0,36,0,TAU);X.fill();
+ if(who){if(hit_&&!F.met_){F.met_=face(who,150)}X.drawImage(hit_?F.met_:sil(who),-30,-30,60,60);if(!hit_){X.font=`34px ${FF_}`;X.textAlign='center';X.textBaseline='middle';X.fillStyle='#fffaf0';X.fillText('?',0,3);X.textBaseline='alphabetic'}}
+ else{X.font=`27px ${FF_}`;X.textAlign='center';X.textBaseline='middle';X.fillStyle='#23524e';X.fillText(f+1+'F',0,1);X.textBaseline='alphabetic'}X.restore()}
 function make(i,again){const d=again||def(i),f=newFloor(d,on);f.free=i===0;f.hold=sv.beeps<4?1.75:1.05;if(fails>1&&f.T)f.T=f.left=f.T*1.5;spots(f);for(const p of f.all){p.x=p.sx;p.y=p.sy}return f}
 /* what happens on a floor becomes sound, looks and small jokes */
 const pit=p=>clamp(1.55-Math.log2(Math.max(1,Math.abs(p.w)))*.16,.55,1.6);
@@ -397,7 +407,8 @@ function scene(){storey(n,dy);if(dy>0)storey(n+1,dy-HH());waitFor(F,dy);if(pend0
  movers();
  if(F.flash>0&&st==='play'){X.save();X.globalAlpha=Math.abs(Math.sin(F.flash*16));X.lineWidth=9;X.strokeStyle='#fff';X.beginPath();X.arc(0,-526,102,Math.PI+Math.PI*PASS/120,Math.PI+Math.PI*100/120);X.stroke();X.restore()}
  if(st==='ride'&&starN){for(let i=0;i<3;i++){const z=i===starN-1?1+Math.max(0,1-starT*6)*.9:1;if(rt<2.4)star((i-1)*104,-IH*.62-(i===1?16:0),(i===1?56:48)*z*smooth((2.3-rt)*4),i<starN,(i-1)*.16)}
-  if(starN>=gain&&rt<2.4){const l=L();note_([l.ok,l.good,l.full][gain-1],-IH*.62+112,clamp((starT+.02)*9,0,1)*smooth((2.3-rt)*4))}}
+  if(starN>=gain&&rt<2.4){const l=L();note_([l.ok,l.good,l.full][gain-1],-IH*.62+112,clamp((starT+.02)*9,0,1)*smooth((2.3-rt)*4))}
+  if(st==='ride'&&rt>.45&&door>.98)ahead(smooth((rt-.45)*6))}
  if(F.st==='late'&&door>.7)note_(L().late,-IH*.5,1);
  if(st!=='intro'){const ok=F.st==='open'&&F.load>=PASS&&st==='play',pulse=ok&&F.load>=BEST?1+Math.sin(T*8)*.03:1;X.save();X.translate(BT.x,BT.y);X.scale(pulse,pulse);X.translate(-BT.x,-BT.y);knob(ok,press>0||hold_===9,F.T&&F.moved&&st==='play'?F.left/F.T:null);X.restore()}
  // the alarm and the pool of light come last, over everything on the wall
