@@ -93,7 +93,7 @@ h2{font-size:var(--s4);line-height:1.25}
 /* the lift is on its way */
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#f6e0b8;transition:opacity .3s}#load.out{opacity:0;pointer-events:none}
 #load p{width:150px;height:44px;padding:9px;border-radius:10px;background:#1f2b26;box-shadow:inset 0 2px 5px #000a,0 2px 0 #fff8}
-#load i{display:block;height:100%;width:0;border-radius:4px;background:#9df0a4;transition:width .25s}
+#load i{display:block;height:100%;width:0;border-radius:4px;background:#9df0a4;transition:width .25s;animation:ldb 4s ease-out forwards}@keyframes ldb{from{width:0}to{width:19%}}
 @media(max-width:374px),(max-height:400px){#stars{height:34px;padding:0 7px 1px 5px;font-size:16px;gap:2px}#stars svg{width:18px;height:18px}.rd{width:42px;height:42px}#tr{right:6px;top:8px}#stars{left:6px;top:8px}#cam{left:6px;top:48px}}
 @media(max-height:560px){#tr{flex-direction:row-reverse}.rd{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
@@ -461,9 +461,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else
 const buzz=v=>{try{navigator.vibrate&&!sv.mute&&navigator.vibrate(v)}catch(e){}};
 /* ---- start ---- */
 function frame(ts){requestAnimationFrame(frame);const raw=(ts-last)/1000||0;last=ts;if(PF.frame&&raw<5)PF.frame(raw*1000);if(PF.paused||hush_)return;upd(Math.min(.05,raw));draw()}
-const img=(u,i=0)=>new Promise(r=>{const q=new Image;q.onload=()=>r(q);q.onerror=()=>i<4?setTimeout(()=>img(u,i+1).then(r),500*(i+1)):r(null);q.src=u+(i?'?'+i:'')});
+const img=(u,i=0)=>new Promise(r=>{const q=new Image;q.onload=()=>r(q);q.onerror=()=>i<4?setTimeout(()=>img(u,i+1).then(r),500*(i+1)):r(null);q.src=!i&&window.INL&&INL[u]||u+(i?'?'+i:'')});
 const loadLogo=()=>img('logo-'+({'zh-TW':'zh'}[sv.lang]||sv.lang)+'.webp').then(i=>{IM.logo=i});
-async function boot(){cv=$('c');X=cv.getContext('2d');let done=0;const N=5,part=()=>{done++;PF.load(done/N*100);$('lb').style.width=done/N*100+'%'};
+const merge=o=>{for(const k in o){const a=sv[k],b=o[k];if(typeof b==='number')sv[k]=Math.max(+a||0,b);else if(Array.isArray(b))sv[k]=b.length>=(a||[]).length?b:a;else if(b&&typeof b==='object')sv[k]={...a,...b};else if(a===undefined||a===''||a===null)sv[k]=b}save()};PF.late=merge;
+async function boot(){cv=$('c');X=cv.getContext('2d');let done=0;const N=5,part=()=>{done++;PF.load(done/N*100);$('lb').style.animation='none';$('lb').style.width=done/N*100+'%'};
  if(PF.ready)await Promise.race([PF.ready,new Promise(r=>setTimeout(r,PF.wait))]);try{Object.assign(sv,JSON.parse(PF.get('lift5')||'{}'))}catch(e){}if(!TX[sv.lang])sv.lang=guess(PF.langs());ui();document.body.className='';part();
  const cut=(im,A)=>{for(const m in A){const q=A[m],c=mk(q[2],q[3]);c.getContext('2d').drawImage(im,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);if(q.length>4)c.u=[q[4]/q[6],q[5]/q[6],q[2]/q[6],q[3]/q[6]];IM[m]=c}};
  const fo=document.fonts.load('30px Lx','0123456789F▲'+L().name+L().new_).catch(()=>{});
